@@ -1,0 +1,276 @@
+---
+const installCmd = 'curl -fsSL https://raw.githubusercontent.com/modelworks-ai/quack/main/install/install.sh | bash';
+const repoUrl = 'https://github.com/x-route/xrouter';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="xrouter routes AI coding agents straight to the datacenters running the model — private by architecture, cheaper by design, transparent by default. The proxy and optimizer run on your own machine."
+    />
+    <title>xrouter — local-first routing for AI coding agents</title>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="/"><img src="/logo.png" alt="xrouter" width="286" height="76" /></a>
+        <a class="github" href={repoUrl}>GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>
+          Route AI traffic from <span class="accent">your own machine.</span>
+        </h1>
+        <p>
+          xrouter connects AI coding agents like OpenCode straight to high-performance datacenters via
+          ModelWorks — no aggregator in the middle, your credentials never leave your disk, and savings
+          pass through to you.
+        </p>
+        <div class="actions">
+          <a class="button" href={repoUrl}>View on GitHub</a>
+        </div>
+        <div class="install">
+          <span>Install in one line:</span>
+          <code>{installCmd}</code>
+        </div>
+      </section>
+
+      <section class="why">
+        <h2>Why xrouter</h2>
+        <div class="cards">
+          <div class="card">
+            <h3>Direct from the datacenter</h3>
+            <p>
+              Requests route straight to the datacenters actually running the model — no middleman marking
+              up prices. You see the exact circuit and its real price on every request.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Private by architecture</h3>
+            <p>
+              A localhost-only proxy, credentials on your own disk, your token never in a config file.
+              History is local and metadata-only — no request or response bodies, ever.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Cheaper by design</h3>
+            <p>
+              A local optimizer compacts your agent's context before it hits the wire — same work, fewer
+              billed tokens. Strategies like <code>cheapest</code> and <code>balanced</code> always pick
+              the best-priced circuit.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Transparent, not a black box</h3>
+            <p>
+              Open source, inspectable model catalog, printable agent config. xrouter appends to your
+              agent setup — it never silently replaces anything.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="contrast">
+        <h2>xrouter vs OpenRouter</h2>
+        <div class="rows">
+          <div class="row">
+            <div class="them">
+              <strong>They're a middleman.</strong>
+              <p>
+                OpenRouter sits between you and the providers, routes where the margin works for them, and
+                you can't see which provider actually served you or at what real price. When a route costs
+                less than what you're charged, the difference stays with the router.
+              </p>
+            </div>
+            <div class="us">
+              <strong>We route straight to the source.</strong>
+              <p>
+                ModelWorks circuits are compute repos set up by the datacenter operators themselves. The
+                price you see is the operator's own price, and any saving passes through to you.
+              </p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="them">
+              <strong>Opaque routing.</strong>
+              <p>Savings only reach you when the router decides to share them.</p>
+            </div>
+            <div class="us">
+              <strong>Every request is auditable.</strong>
+              <p>
+                You see which circuit served each turn, what it cost, and the tokens it billed — in a local
+                ledger on your own disk.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="benchmarks">
+        <h2>Benchmarks</h2>
+        <p>
+          Measured, not promised — a real ~81K-token agent transcript, served over the live DeepSeek V4.1
+          Flash circuit. Answer quality held at the model's own nondeterminism baseline.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Variant</th><th>Tokens sent</th><th>List cost</th><th>Saving</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Raw transcript</td><td>80,964</td><td>$0.89</td><td>—</td></tr>
+            <tr><td>+ llmtrim (lossless trim)</td><td>73,584</td><td>$0.87</td><td>−1.5%</td></tr>
+            <tr class="highlight">
+              <td>+ context optimizer</td>
+              <td><strong>25,688</strong></td>
+              <td><strong>$0.31</strong></td>
+              <td><strong>−65%</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="fineprint">
+          Full harness and methodology in the
+          <a href={`${repoUrl}/blob/main/benchmarks/README.md`}>benchmarks directory</a>. Wallet debits
+          reconciled to the cent.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href={repoUrl}>x-route/xrouter</a> · MIT license · Built with Astro
+      </p>
+    </footer>
+
+    <style is:global>
+      :root {
+        --bg: #0b0e14;
+        --bg-soft: #11151f;
+        --border: #1e2530;
+        --text: #e6e9ef;
+        --text-dim: #9aa4b2;
+        --accent: #4ade80;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85em;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.1em 0.4em;
+      }
+      .accent { color: var(--accent); }
+
+      header { border-bottom: 1px solid var(--border); }
+      nav {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand img { display: block; height: 36px; width: auto; }
+      .github { color: var(--text-dim); font-weight: 600; }
+      .github:hover { color: var(--text); text-decoration: none; }
+
+      main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+      section { padding: 64px 0; }
+      h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.15; margin: 0 0 20px; }
+      h2 { font-size: 1.8rem; margin: 0 0 24px; }
+      h3 { margin: 0 0 8px; font-size: 1.05rem; }
+      .hero { padding-top: 96px; text-align: center; }
+      .hero > p { max-width: 640px; margin: 0 auto 28px; color: var(--text-dim); font-size: 1.15rem; }
+      .actions { margin-bottom: 32px; }
+      .button {
+        display: inline-block;
+        background: var(--accent);
+        color: #06120a;
+        font-weight: 700;
+        padding: 12px 28px;
+        border-radius: 10px;
+      }
+      .button:hover { text-decoration: none; filter: brightness(1.08); }
+      .install {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 8px;
+        color: var(--text-dim);
+        font-size: 0.9rem;
+      }
+      .install code { display: block; padding: 12px 16px; font-size: 0.8rem; }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .card p { margin: 0; color: var(--text-dim); font-size: 0.92rem; }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .them, .us {
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border);
+      }
+      .them { background: var(--bg-soft); color: var(--text-dim); }
+      .us { background: rgba(74, 222, 128, 0.06); border-color: rgba(74, 222, 128, 0.25); }
+      .them p, .us p { margin: 6px 0 0; font-size: 0.92rem; }
+      .us p { color: var(--text-dim); }
+
+      .benchmarks table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 720px;
+        font-size: 0.95rem;
+      }
+      .benchmarks th, .benchmarks td {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .benchmarks th { color: var(--text-dim); font-weight: 600; }
+      .benchmarks tr.highlight td { color: var(--accent); }
+      .benchmarks > p { max-width: 640px; color: var(--text-dim); }
+      .fineprint { font-size: 0.85rem; }
+
+      footer { border-top: 1px solid var(--border); }
+      footer p {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 24px;
+        color: var(--text-dim);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 720px) {
+        .row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </body>
+</html>
