@@ -1,0 +1,25 @@
+# xRouter
+
+> xRouter connects ModelWorks circuits to AI coding agents like OpenCode — routing direct to high-performance datacenters, on your own machine. Private by architecture, cheaper by design, transparent by default.
+
+xRouter is an open-source CLI for AI coding agents. It runs a localhost-only proxy and a local context optimizer on your own machine and routes requests straight to the high-performance datacenters actually running the model — no aggregator in the middle marking up prices.
+
+Key properties:
+- Private by architecture: localhost-only proxy, credentials on your own disk, your token never in a config file. History is local, metadata-only — no request or response bodies.
+- Cheaper by design: a local optimizer compacts your agent's context before it hits the wire (up to 65% lower cost on a real 81K-token agent transcript, answer quality at parity), and strategies like `cheapest` and `balanced` pick the best-priced circuit.
+- Transparent by default: open source, inspectable model catalog, printable agent config (`xrouter agent opencode --print`), and a per-run price ledger on your own disk (`xrouter agent history`, `xrouter wallet`).
+
+Install and quick start:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/modelworks-ai/quack/main/install/install.sh | bash
+xrouter init   # browser OAuth login, then pick your default model and agent
+xrouter        # launch your agent (OpenCode) routed through the proxy
+```
+
+Docs:
+- GitHub repo (README, benchmarks, architecture): https://github.com/x-route/xrouter
+- Website: https://xrouter.modelworks.ai
+
+Related:
+- ModelWorks platform agent docs: https://modelworks.ai/llms.txt
