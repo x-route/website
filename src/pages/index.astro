@@ -383,10 +383,15 @@ const arrow =
 
     <footer>
       <div class="foot-row">
+        <div class="foot-copy">© 2026 xRouter. All rights reserved.</div>
         <nav class="foot-links" aria-label="Footer">
-          <a href={repoUrl}>x-route/xrouter</a>
+          <a href={repoUrl}>GitHub</a>
           <span aria-hidden="true">|</span>
           <a href="https://modelworks.ai">ModelWorks</a>
+          <span aria-hidden="true">|</span>
+          <a href="/terms">Terms of Service</a>
+          <span aria-hidden="true">|</span>
+          <a href="/privacy">Privacy Policy</a>
         </nav>
       </div>
     </footer>
@@ -810,18 +815,18 @@ const arrow =
       .foot-row {
         max-width: 880px;
         margin: 0 auto;
-        padding: 26px 24px;
+        padding: 20px 24px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 8px 24px;
-        font-size: 0.85rem;
-        color: var(--faint);
+        font-size: 0.75rem;
       }
-      .foot-links { display: flex; align-items: center; gap: 10px; }
+      .foot-copy { color: var(--faint); }
+      .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
       .foot-links a { color: var(--dim); }
-      .foot-links a:hover { color: var(--text); }
+      .foot-links a:hover { text-decoration: underline; }
 
       /* ---------- typewriter caret ---------- */
       .caret {
