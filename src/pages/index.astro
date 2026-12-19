@@ -1,276 +1,1619 @@
 ---
 const installCmd = 'curl -fsSL https://raw.githubusercontent.com/modelworks-ai/quack/main/install/install.sh | bash';
 const repoUrl = 'https://github.com/x-route/xrouter';
+/* Canonical origin — mirrors `site` in astro.config.mjs. */
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
+
+/* Logo grid — SVGs live in src/logos/ and are inlined at build time (?raw), so the
+   page ships no extra image assets. Monochrome: default grayscale(1) keeps tone
+   contrast (opencode two-tone); `flat` = pure white for low-luminance
+   marks (Goose near-black, Qwen dark blue) that grayscale would hide on the dark bg. */
+import mistralSvg from '../logos/mistral.svg?raw';
+import kiloSvg from '../logos/kilo.svg?raw';
+import qwenSvg from '../logos/qwen.svg?raw';
+import gooseSvg from '../logos/goose.svg?raw';
+import openhandsSvg from '../logos/openhands.svg?raw';
+import opencodeSvg from '../logos/opencode.svg?raw';
+
+const logos = [
+  { name: 'opencode', svg: opencodeSvg },
+  { name: 'OpenHands', svg: openhandsSvg },
+  { name: 'Goose', svg: gooseSvg, cls: 'flat' },
+  { name: 'Kilo Code', svg: kiloSvg },
+  { name: 'Qwen', svg: qwenSvg, cls: 'flat' },
+  { name: 'Mistral AI', svg: mistralSvg },
+];
+
+/* ✓ / ✗ marks for the vs-OpenRouter comparison table, drawn inline per the
+   icons-in-markup rule (no image assets). */
+const check =
+  '<svg class="mark" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 8.6l3.6 3.6 7.4-8.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const cross =
+  '<svg class="mark" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* Corner "+" for the hairline frame around the comparison table, and the arrow
+   for the trailing-icon pill CTA in its footer. */
+const plus =
+  '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const arrow =
+  '<svg class="arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta
       name="description"
-      content="xrouter routes AI coding agents straight to the datacenters running the model — private by architecture, cheaper by design, transparent by default. The proxy and optimizer run on your own machine."
+      content="xRouter routes AI coding agents straight to the datacenters running the model — private by architecture, cheaper by design, transparent by default. The proxy and optimizer run on your own machine."
     />
-    <title>xrouter — local-first routing for AI coding agents</title>
+    <title>xRouter — local-first routing for AI coding agents</title>
+    <link rel="canonical" href={site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="xRouter" />
+    <meta property="og:title" content="xRouter — local-first routing for AI coding agents" />
+    <meta
+      property="og:description"
+      content="Private by architecture, cheaper by design, transparent by default. Routes AI coding agents straight to the source datacenters — the proxy and optimizer run on your own machine."
+    />
+    <meta property="og:url" content={site} />
+    <meta property="og:image" content={`${site}/logo.png`} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="xRouter — local-first routing for AI coding agents" />
+    <meta
+      name="twitter:description"
+      content="Private by architecture, cheaper by design, transparent by default. Routes AI coding agents straight to the source datacenters — the proxy and optimizer run on your own machine."
+    />
+    <meta name="twitter:image" content={`${site}/logo.png`} />
   </head>
   <body>
     <header>
       <nav>
-        <a class="brand" href="/"><img src="/logo.png" alt="xrouter" width="286" height="76" /></a>
-        <a class="github" href={repoUrl}>GitHub</a>
+        <a class="brand" href="/">xRouter</a>
+        <div class="nav-links">
+          <a href="#quickstart">Install</a>
+          <a href="#why">Why</a>
+          <a href="#vs-openrouter">vs OpenRouter</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#commands">Commands</a>
+          <a class="github" href={repoUrl}>GitHub ↗</a>
+        </div>
       </nav>
+
     </header>
 
     <main>
+      <!-- ============ HERO ============ -->
       <section class="hero">
-        <h1>
-          Route AI traffic from <span class="accent">your own machine.</span>
-        </h1>
-        <p>
-          xrouter connects AI coding agents like OpenCode straight to high-performance datacenters via
-          ModelWorks — no aggregator in the middle, your credentials never leave your disk, and savings
-          pass through to you.
+        <img class="logo" src="/logo.png" alt="xRouter logo" width="144" height="144" />
+        <p class="kicker">Local-first routing for AI coding agents</p>
+        <h1>Private by architecture. Transparent by default. Cheaper by design.</h1>
+        <p class="lede">
+          xRouter is a local proxy that routes your agent's requests across datacenters — no
+          aggregator in the middle, no markup on the price.
         </p>
-        <div class="actions">
-          <a class="button" href={repoUrl}>View on GitHub</a>
+        <div class="terminal" data-copy={installCmd}>
+          <div class="terminal-bar"><span></span><span></span><span></span><em>install xRouter</em><button class="copy" type="button" aria-label="Copy to clipboard" data-tip="Copy"><svg class="ic-copy" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic-check" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <pre><code><span class="prompt">$</span> <span class="type-cmd" data-text={installCmd}>{installCmd}</span><span class="caret" aria-hidden="true"></span></code></pre>
         </div>
-        <div class="install">
-          <span>Install in one line:</span>
-          <code>{installCmd}</code>
+        <p class="fineprint">
+          Installs to <code>~/.xrouter/</code>. Node 18+ required — if it's missing, the script
+          downloads a bundled binary automatically.
+        </p>
+      </section>
+
+      <!-- ============ LOGOS ============ -->
+      <section class="logos" aria-label="Works with the tools you already use">
+        <p class="logos-label">Works with</p>
+        <div class="logos-grid">
+          {logos.map((l) => (
+            <span class:list={['logo-item', l.cls]} data-tip={l.name}>
+              <Fragment set:html={l.svg} />
+            </span>
+          ))}
         </div>
       </section>
 
-      <section class="why">
-        <h2>Why xrouter</h2>
-        <div class="cards">
-          <div class="card">
-            <h3>Direct from the datacenter</h3>
-            <p>
-              Requests route straight to the datacenters actually running the model — no middleman marking
-              up prices. You see the exact circuit and its real price on every request.
-            </p>
+      <!-- ============ QUICK START ============ -->
+      <section id="quickstart">
+        <h2>Quick start</h2>
+        <div class="terminal" data-copy={'xrouter init\n' + 'cd my-project\n' + 'xrouter'}>
+          <div class="terminal-bar"><span></span><span></span><span></span><em>sh</em><button class="copy" type="button" aria-label="Copy to clipboard" data-tip="Copy"><svg class="ic-copy" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic-check" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <pre><code><span class="prompt">$</span> xrouter init
+<span class="comment"># → OAuth login, pick a default model and agent</span>
+
+<span class="prompt">$</span> cd my-project
+<span class="prompt">$</span> xrouter
+<span class="comment"># → launches your agent through the local proxy</span></code></pre>
+        </div>
+        <p>
+          In your agent's model picker, <strong>Auto Route</strong> under the ModelWorks provider
+          routes each request to the best available circuit — <code>cheapest</code>,
+          <code>fastest</code>, or <code>balanced</code>. Pin a circuit to always hit the same
+          operator's machines.
+        </p>
+      </section>
+
+      <!-- ============ WHY ============ -->
+      <!-- ============ WHY / FEATURES ============ -->
+      <!-- Two-column: feature selector (accordion) left, three.js box-on-a-plane
+           stage right. The scene is a vanilla-three port of the decoded Baseten
+           architecture (memory #4237): raymarched grid floor, orthographic
+           camera, GSAP-driven selection. WebGL failure falls back to the
+           static prose blocks below the list. -->
+      <section id="why">
+        <h2>Why is it superior?</h2>
+        <p>
+          Three properties, one box. Pick a feature on the left — the box on the
+          right changes what it is made of.
+        </p>
+
+        <div class="feat">
+          <div class="feat-list" role="tablist" aria-label="Features">
+            <button class="feat-item" id="feat-tab-1" role="tab" aria-selected="true" aria-controls="feat-panel-1" type="button">
+              <span class="num">01</span>
+              <span class="feat-name">Transparency</span>
+            </button>
+            <div class="feat-panel" id="feat-panel-1" role="tabpanel" aria-labelledby="feat-tab-1">
+              <p>
+                Every request lands in a local ledger — which circuit served it, what it
+                cost, to the cent. Open source, readable catalog, inspectable config. Nothing
+                is a black box.
+              </p>
+            </div>
+
+            <button class="feat-item" id="feat-tab-2" role="tab" aria-selected="false" aria-controls="feat-panel-2" type="button">
+              <span class="num">02</span>
+              <span class="feat-name">Security</span>
+            </button>
+            <div class="feat-panel" id="feat-panel-2" role="tabpanel" aria-labelledby="feat-tab-2">
+              <p>
+                The proxy runs on your machine and binds to localhost. Credentials never
+                leave your disk; history records metadata only. No request bodies, nothing
+                to leak.
+              </p>
+            </div>
+
+            <button class="feat-item" id="feat-tab-3" role="tab" aria-selected="false" aria-controls="feat-panel-3" type="button">
+              <span class="num">03</span>
+              <span class="feat-name">Cost</span>
+            </button>
+            <div class="feat-panel" id="feat-panel-3" role="tabpanel" aria-labelledby="feat-tab-3">
+              <p>
+                Routing picks the best-priced circuit; the optimizer compacts context before
+                it hits the wire. Same work: <strong>$0.31 instead of $0.89</strong>.
+              </p>
+            </div>
           </div>
-          <div class="card">
-            <h3>Private by architecture</h3>
-            <p>
-              A localhost-only proxy, credentials on your own disk, your token never in a config file.
-              History is local and metadata-only — no request or response bodies, ever.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Cheaper by design</h3>
-            <p>
-              A local optimizer compacts your agent's context before it hits the wire — same work, fewer
-              billed tokens. Strategies like <code>cheapest</code> and <code>balanced</code> always pick
-              the best-priced circuit.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Transparent, not a black box</h3>
-            <p>
-              Open source, inspectable model catalog, printable agent config. xrouter appends to your
-              agent setup — it never silently replaces anything.
-            </p>
+
+          <div class="feat-stage">
+            <canvas id="feat-canvas" aria-hidden="true"></canvas>
+            <div class="feat-prose feat-fallback">
+              <div class="prose-block">
+                <h3><span class="num">01</span> Transparency</h3>
+                <p>
+                  Every request lands in a local ledger — which circuit served it, what it
+                  cost, to the cent. Open source, readable catalog, inspectable config.
+                  Nothing is a black box.
+                </p>
+              </div>
+              <div class="prose-block">
+                <h3><span class="num">02</span> Security</h3>
+                <p>
+                  The proxy runs on your machine and binds to localhost. Credentials never
+                  leave your disk; history records metadata only. No request bodies,
+                  nothing to leak.
+                </p>
+              </div>
+              <div class="prose-block">
+                <h3><span class="num">03</span> Cost</h3>
+                <p>
+                  Routing picks the best-priced circuit; the optimizer compacts context
+                  before it hits the wire. Same work: <strong>$0.31 instead of $0.89</strong>.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="contrast">
-        <h2>xrouter vs OpenRouter</h2>
-        <div class="rows">
-          <div class="row">
-            <div class="them">
-              <strong>They're a middleman.</strong>
-              <p>
-                OpenRouter sits between you and the providers, routes where the margin works for them, and
-                you can't see which provider actually served you or at what real price. When a route costs
-                less than what you're charged, the difference stays with the router.
-              </p>
-            </div>
-            <div class="us">
-              <strong>We route straight to the source.</strong>
-              <p>
-                ModelWorks circuits are compute repos set up by the datacenter operators themselves. The
-                price you see is the operator's own price, and any saving passes through to you.
-              </p>
-            </div>
-          </div>
-          <div class="row">
-            <div class="them">
-              <strong>Opaque routing.</strong>
-              <p>Savings only reach you when the router decides to share them.</p>
-            </div>
-            <div class="us">
-              <strong>Every request is auditable.</strong>
-              <p>
-                You see which circuit served each turn, what it cost, and the tokens it billed — in a local
-                ledger on your own disk.
-              </p>
-            </div>
+      <!-- ============ VS OPENROUTER ============ -->
+      <section id="vs-openrouter">
+        <h2>xRouter vs OpenRouter</h2>
+        <div class="frame">
+          <span class="corner tl"><Fragment set:html={plus} /></span>
+          <span class="corner tr"><Fragment set:html={plus} /></span>
+          <span class="corner bl"><Fragment set:html={plus} /></span>
+          <span class="corner br"><Fragment set:html={plus} /></span>
+          <table class="compare">
+            <thead>
+              <tr><th></th><th>OpenRouter</th><th class="us">xRouter</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Straight to the operator's own compute</td>
+                <td class="no"><Fragment set:html={cross} /></td>
+                <td class="us yes"><Fragment set:html={check} /></td>
+              </tr>
+              <tr>
+                <td>The operator's own price, per circuit</td>
+                <td class="no"><Fragment set:html={cross} /></td>
+                <td class="us yes"><Fragment set:html={check} /></td>
+              </tr>
+              <tr>
+                <td>Savings passed through to you</td>
+                <td class="no"><Fragment set:html={cross} /></td>
+                <td class="us yes"><Fragment set:html={check} /></td>
+              </tr>
+              <tr>
+                <td>Per-run audit ledger on your disk</td>
+                <td class="no"><Fragment set:html={cross} /></td>
+                <td class="us yes"><Fragment set:html={check} /></td>
+              </tr>
+              <tr>
+                <td>Credentials never leave your machine</td>
+                <td class="no"><Fragment set:html={cross} /></td>
+                <td class="us yes"><Fragment set:html={check} /></td>
+              </tr>
+              <tr>
+                <td>Proxy runs on localhost</td>
+                <td class="no"><Fragment set:html={cross} /></td>
+                <td class="us yes"><Fragment set:html={check} /></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="frame-foot">
+            <p class="fineprint">
+              Reconcile any run yourself: <code>xrouter agent history</code> against
+              <code>xrouter wallet</code>.
+            </p>
+            <a class="pill" href="#quickstart">
+              Get started <Fragment set:html={arrow} />
+            </a>
           </div>
         </div>
       </section>
 
-      <section class="benchmarks">
+      <!-- ============ BENCHMARKS ============ -->
+      <section id="benchmarks">
         <h2>Benchmarks</h2>
         <p>
-          Measured, not promised — a real ~81K-token agent transcript, served over the live DeepSeek V4.1
-          Flash circuit. Answer quality held at the model's own nondeterminism baseline.
+          A real ~81K-token agent transcript, served over a live circuit, three ways. Optimized
+          answers scored 0.245 vs a 0.249 baseline — inside the model's own run-to-run noise.
         </p>
-        <table>
-          <thead>
-            <tr><th>Variant</th><th>Tokens sent</th><th>List cost</th><th>Saving</th></tr>
-          </thead>
+        <div class="frame">
+          <span class="corner tl"><Fragment set:html={plus} /></span>
+          <span class="corner tr"><Fragment set:html={plus} /></span>
+          <span class="corner bl"><Fragment set:html={plus} /></span>
+          <span class="corner br"><Fragment set:html={plus} /></span>
+          <div class="funnel">
+            <div class="bench-row">
+              <div class="bench-head">
+                <span class="bench-name">Raw transcript</span>
+                <span class="bench-nums">
+                  <strong data-count="80964">80,964</strong> tokens ·
+                  <span data-count="0.89" data-format="usd">$0.89</span> list
+                </span>
+              </div>
+              <div class="bench-track"><div class="bench-bar" data-w="100"></div></div>
+              <p class="bench-def">Served as-is — the transcript exactly as the agent produced it.</p>
+            </div>
+            <div class="bench-row">
+              <div class="bench-head">
+                <span class="bench-name">+ llmtrim</span>
+                <span class="bench-nums">
+                  <strong data-count="73584">73,584</strong> tokens ·
+                  <span data-count="0.87" data-format="usd">$0.87</span> list ·
+                  <span class="bench-save" data-count="1.5" data-format="pct1">−1.5%</span>
+                </span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-bar" data-w="90.9"></div>
+                <span class="bench-tick" style="left: 100%"></span>
+              </div>
+              <p class="bench-def">Lossless trim — tool-call scaffolding stripped, every token the model reads kept.</p>
+            </div>
+            <div class="bench-row best">
+              <div class="bench-head">
+                <span class="bench-name">+ context optimizer</span>
+                <span class="bench-nums">
+                  <strong data-count="25688">25,688</strong> tokens ·
+                  <span data-count="0.31" data-format="usd">$0.31</span> list ·
+                  <span class="bench-save" data-count="65" data-format="pct0">−65%</span>
+                </span>
+              </div>
+              <div class="bench-track">
+                <div class="bench-bar" data-w="31.7"></div>
+                <span class="bench-tick" style="left: 90.9%"></span>
+              </div>
+              <p class="bench-def">
+                Context compacted before it leaves your machine — answers scored 0.245 vs a 0.249
+                baseline, inside run-to-run noise.
+              </p>
+            </div>
+          </div>
+          <div class="frame-foot">
+            <p class="fineprint">
+              The decisive cut is the context optimizer — 65% off in one step; the wire body itself
+              shrinks 68%.
+            </p>
+            <a class="pill" href={`${repoUrl}/blob/main/benchmarks/README.md`}>
+              Read the methodology <Fragment set:html={arrow} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMMANDS ============ -->
+      <section id="commands">
+        <h2>Commands</h2>
+        <table class="cmds">
           <tbody>
-            <tr><td>Raw transcript</td><td>80,964</td><td>$0.89</td><td>—</td></tr>
-            <tr><td>+ llmtrim (lossless trim)</td><td>73,584</td><td>$0.87</td><td>−1.5%</td></tr>
-            <tr class="highlight">
-              <td>+ context optimizer</td>
-              <td><strong>25,688</strong></td>
-              <td><strong>$0.31</strong></td>
-              <td><strong>−65%</strong></td>
-            </tr>
+            <tr><td><code>xrouter init</code></td><td>One-shot setup: OAuth login, default model, default agent.</td></tr>
+            <tr><td><code>xrouter</code></td><td>Launch your default agent through the proxy.</td></tr>
+            <tr><td><code>xrouter models</code></td><td>List the bundled model families and their circuits.</td></tr>
+            <tr><td><code>xrouter models describe &lt;circuit-uid&gt;</code></td><td>Inspect a circuit: operator, pricing, stats.</td></tr>
+            <tr><td><code>xrouter agent history</code></td><td>Read the local run ledger.</td></tr>
+            <tr><td><code>xrouter wallet</code></td><td>Balance and per-run debits, reconciled to the cent.</td></tr>
+            <tr><td><code>xrouter auth login</code></td><td>Just the OAuth leg, if you ever need it alone.</td></tr>
           </tbody>
         </table>
-        <p class="fineprint">
-          Full harness and methodology in the
-          <a href={`${repoUrl}/blob/main/benchmarks/README.md`}>benchmarks directory</a>. Wallet debits
-          reconciled to the cent.
+      </section>
+
+      <!-- ============ CTA ============ -->
+      <section class="cta">
+        <h2>Install it</h2>
+        <div class="terminal" data-copy={installCmd + '\n' + 'xrouter init\n' + 'xrouter'}>
+          <div class="terminal-bar"><span></span><span></span><span></span><em>sh</em><button class="copy" type="button" aria-label="Copy to clipboard" data-tip="Copy"><svg class="ic-copy" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic-check" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <pre><code><span class="prompt">$</span> {installCmd}
+<span class="prompt">$</span> xrouter init
+<span class="prompt">$</span> xrouter</code></pre>
+        </div>
+        <p>
+          Open source, MIT licensed. Read the code, fork it, or just watch what it does —
+          <a href={repoUrl}>github.com/x-route/xrouter</a>
         </p>
       </section>
     </main>
 
     <footer>
-      <p>
-        <a href={repoUrl}>x-route/xrouter</a> · MIT license · Built with Astro
-      </p>
+      <div class="foot-row">
+        <nav class="foot-links" aria-label="Footer">
+          <a href={repoUrl}>x-route/xrouter</a>
+          <span aria-hidden="true">|</span>
+          <a href="https://modelworks.ai">ModelWorks</a>
+        </nav>
+      </div>
     </footer>
 
     <style is:global>
       :root {
-        --bg: #0b0e14;
-        --bg-soft: #11151f;
-        --border: #1e2530;
-        --text: #e6e9ef;
-        --text-dim: #9aa4b2;
+        --bg: #0a0a0b;
+        --bg-soft: #101012;
+        --border: #1f1f23;
+        --text: #ededed;
+        --dim: #a0a0a6;
+        --faint: #6e6e76;
         --accent: #4ade80;
+        --accent-dim: rgba(74, 222, 128, 0.14);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial,
+          sans-serif;
       }
       * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
       body {
         margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         background: var(--bg);
         color: var(--text);
-        line-height: 1.6;
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
       }
       a { color: var(--accent); text-decoration: none; }
       a:hover { text-decoration: underline; }
       code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.85em;
+        font-family: var(--mono);
+        font-size: 0.86em;
         background: var(--bg-soft);
         border: 1px solid var(--border);
-        border-radius: 6px;
+        border-radius: 5px;
         padding: 0.1em 0.4em;
+        white-space: nowrap;
       }
-      .accent { color: var(--accent); }
+      strong { color: #fff; }
+      em { font-style: normal; }
 
-      header { border-bottom: 1px solid var(--border); }
+      /* ---------- nav ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(10, 10, 11, 0.85);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
       nav {
-        max-width: 1040px;
+        max-width: 880px;
         margin: 0 auto;
-        padding: 16px 24px;
+        padding: 14px 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-      }
-      .brand img { display: block; height: 36px; width: auto; }
-      .github { color: var(--text-dim); font-weight: 600; }
-      .github:hover { color: var(--text); text-decoration: none; }
-
-      main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-      section { padding: 64px 0; }
-      h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.15; margin: 0 0 20px; }
-      h2 { font-size: 1.8rem; margin: 0 0 24px; }
-      h3 { margin: 0 0 8px; font-size: 1.05rem; }
-      .hero { padding-top: 96px; text-align: center; }
-      .hero > p { max-width: 640px; margin: 0 auto 28px; color: var(--text-dim); font-size: 1.15rem; }
-      .actions { margin-bottom: 32px; }
-      .button {
-        display: inline-block;
-        background: var(--accent);
-        color: #06120a;
-        font-weight: 700;
-        padding: 12px 28px;
-        border-radius: 10px;
-      }
-      .button:hover { text-decoration: none; filter: brightness(1.08); }
-      .install {
-        display: inline-flex;
-        flex-direction: column;
-        gap: 8px;
-        color: var(--text-dim);
-        font-size: 0.9rem;
-      }
-      .install code { display: block; padding: 12px 16px; font-size: 0.8rem; }
-
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
         gap: 16px;
       }
-      .card {
+      .brand {
+        font-family: var(--mono);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.02em;
+      }
+      .brand:hover { text-decoration: none; }
+      .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.86rem; }
+      .nav-links a { color: var(--dim); }
+      .nav-links a:hover { color: var(--text); text-decoration: none; }
+      .nav-links .github { color: var(--text); font-weight: 600; }
+      @media (max-width: 720px) {
+        .nav-links a:not(.github) { display: none; }
+      }
+
+      /* ---------- layout ---------- */
+      main { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+      section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+      section:last-of-type { border-bottom: none; }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        margin: 12px 0 20px;
+        max-width: 21ch;
+      }
+      h1 em { color: var(--accent); }
+      h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.01em;
+        margin: 0 0 20px;
+        padding-top: 8px;
+      }
+      h3 { font-size: 1.02rem; margin: 0; letter-spacing: -0.005em; }
+
+      /* ---------- hero ---------- */
+      .kicker {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--faint);
+        margin: 0 auto;
+        text-align: center;
+      }
+      .hero { padding-top: 60px; position: relative; overflow: hidden; }
+      .hero .logo {
+        display: block;
+        margin: 0 auto 24px;
+        width: 144px;
+        height: 144px;
+        border-radius: 32px;
+        box-shadow: 0 0 80px rgba(57, 255, 20, 0.2);
+      }
+      .hero h1 {
+        text-shadow: 0 2px 24px rgba(10, 10, 11, 0.9);
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .lede {
+        color: var(--dim);
+        font-size: 1.05rem;
+        max-width: 68ch;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+      }
+      .hero .fineprint { margin: 0 auto; text-align: center; }
+
+      /* ---------- terminal ---------- */
+      .terminal {
         background: var(--bg-soft);
         border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
+        border-radius: 10px;
+        margin: 28px 0 18px;
       }
-      .card p { margin: 0; color: var(--text-dim); font-size: 0.92rem; }
-
-      .row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-        margin-bottom: 16px;
-      }
-      .them, .us {
-        border-radius: 12px;
-        padding: 20px;
-        border: 1px solid var(--border);
-      }
-      .them { background: var(--bg-soft); color: var(--text-dim); }
-      .us { background: rgba(74, 222, 128, 0.06); border-color: rgba(74, 222, 128, 0.25); }
-      .them p, .us p { margin: 6px 0 0; font-size: 0.92rem; }
-      .us p { color: var(--text-dim); }
-
-      .benchmarks table {
-        border-collapse: collapse;
-        width: 100%;
-        max-width: 720px;
-        font-size: 0.95rem;
-      }
-      .benchmarks th, .benchmarks td {
-        text-align: left;
+      .terminal-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         padding: 10px 14px;
         border-bottom: 1px solid var(--border);
+        border-radius: 9px 9px 0 0;
       }
-      .benchmarks th { color: var(--text-dim); font-weight: 600; }
-      .benchmarks tr.highlight td { color: var(--accent); }
-      .benchmarks > p { max-width: 640px; color: var(--text-dim); }
-      .fineprint { font-size: 0.85rem; }
+      .terminal-bar span {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: #2c2c31;
+      }
+      .terminal-bar em {
+        margin-left: 10px;
+        font-family: var(--mono);
+        font-style: normal;
+        font-size: 0.72rem;
+        color: var(--text);
+      }
+      .terminal-bar .copy {
+        position: relative;
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 22px;
+        color: var(--faint);
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      /* tooltip — web/-style dark box, drawn via attr() so text is swappable from JS */
+      .terminal-bar .copy::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        right: 0;
+        padding: 3px 8px;
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        color: var(--text);
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.12s ease;
+      }
+      .terminal-bar .copy:hover::after,
+      .terminal-bar .copy:focus-visible::after,
+      .terminal-bar .copy.tip-show::after { opacity: 1; }
+      .terminal-bar .copy svg { display: none; }
+      .terminal-bar .copy .ic-copy { display: block; }
+      .terminal-bar .copy:hover { color: var(--text); border-color: var(--faint); }
+      .terminal-bar .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .terminal-bar .copy.copied { color: var(--accent); border-color: var(--accent-dim); }
+      .terminal-bar .copy.copied .ic-copy { display: none; }
+      .terminal-bar .copy.copied .ic-check { display: block; }
+      .terminal pre { margin: 0; padding: 18px 20px; overflow-x: auto; }
+      .terminal code {
+        all: unset;
+        font-family: var(--mono);
+        font-size: 0.83rem;
+        line-height: 1.8;
+        white-space: pre;
+      }
+      .prompt { color: var(--accent); font-weight: 700; }
+      .comment { color: var(--faint); }
 
-      footer { border-top: 1px solid var(--border); }
-      footer p {
-        max-width: 1040px;
-        margin: 0 auto;
-        padding: 24px;
-        color: var(--text-dim);
-        font-size: 0.9rem;
+      /* ---------- prose ---------- */
+      p { color: var(--dim); max-width: 72ch; }
+      .fineprint { font-size: 0.87rem; color: var(--faint); }
+      .prose-block { margin-bottom: 40px; }
+      .prose-block h3 { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+      .num {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        color: var(--accent);
+        background: var(--accent-dim);
+        border-radius: 5px;
+        padding: 1px 7px;
       }
 
+      /* ---------- tables ---------- */
+      table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin: 24px 0; }
+      th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { color: var(--faint); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+      td { color: var(--dim); }
+      .compare td:first-child { color: var(--text); font-weight: 500; }
+      .compare th:not(:first-child), .compare td:not(:first-child) { text-align: center; width: 130px; }
+      .compare svg.mark { vertical-align: -2px; }
+      .compare .no svg.mark { color: var(--faint); }
+      .us { color: var(--accent) !important; }
+
+      /* vs-OpenRouter framed compare card — hairline frame with corner pluses
+         (feature-comparison port) around a rounded card with row hover and a
+         fineprint + pill-CTA footer (compare4 port). */
+      .frame {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--bg-soft);
+        margin: 10px 0;
+      }
+      .frame .corner {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--faint);
+        background: var(--bg);
+      }
+      .frame .tl { top: -8px; left: -8px; }
+      .frame .tr { top: -8px; right: -8px; }
+      .frame .bl { bottom: -8px; left: -8px; }
+      .frame .br { bottom: -8px; right: -8px; }
+      .frame table { margin: 0; }
+      .compare tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+      .compare tbody tr:last-child td { border-bottom: none; }
+      .frame-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-top: 1px solid var(--border);
+        padding: 14px 18px;
+      }
+      .frame-foot .fineprint { margin: 0; max-width: 58ch; text-align: left; }
+      .frame-foot .pill { margin-left: auto; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(74, 222, 128, 0.35);
+        background: var(--accent-dim);
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.87rem;
+        white-space: nowrap;
+      }
+      .pill:hover { background: rgba(74, 222, 128, 0.22); color: var(--accent); }
+      .pill svg.arrow { transition: transform 0.15s ease; }
+      .pill:hover svg.arrow { transform: translateX(2px); }
+      /* benchmarks funnel (funnel-drop-off port): div bars + ticks, no chart lib */
+      .bench-row { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+      .bench-row:last-child { border-bottom: none; }
+      .bench-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+      }
+      .bench-name { font-weight: 600; color: var(--text); }
+      .bench-nums { font-family: var(--mono); font-size: 0.86rem; color: var(--dim); }
+      .bench-nums strong { color: var(--text); font-weight: 600; }
+      .bench-row.best .bench-nums strong,
+      .bench-row.best .bench-nums { color: var(--accent); }
+      .bench-save { font-weight: 600; }
+      .bench-track {
+        position: relative;
+        height: 10px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        margin: 10px 0 6px;
+      }
+      .bench-bar {
+        height: 100%;
+        border-radius: 5px;
+        background: var(--dim);
+        width: 100%;
+      }
+      .bench-row.best .bench-bar { background: var(--accent); }
+      .bench-tick {
+        position: absolute;
+        top: -3px;
+        height: 16px;
+        width: 2px;
+        background: var(--faint);
+        transform: translateX(-100%);
+      }
+      .bench-def { margin: 0; font-size: 0.84rem; color: var(--faint); }
+
+      /* ---------- features (#why): selector list + three.js stage ----------
+         Two-column grid — 380px selector column, flexible stage. The stage
+         carries a faint accent radial glow behind the canvas (Baseten's
+         wrapper-background trick, inverted for dark bg). No-JS / no-WebGL:
+         panels stay open and the static prose blocks render. */
+      .feat {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 28px;
+        align-items: stretch;
+        margin-top: 20px;
+      }
+      .feat-list { display: flex; flex-direction: column; align-content: start; }
+      .feat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 14px 16px;
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--dim);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .feat-item .feat-name { font-size: 0.95rem; }
+      .feat-item:hover { color: var(--text); border-color: var(--faint); }
+      .feat-item[aria-selected='true'] {
+        color: var(--text);
+        border-color: rgba(74, 222, 128, 0.45);
+        background: var(--accent-dim);
+      }
+      .feat-panel { margin: 0 0 10px; }
+      .feat-panel p { margin: 0; padding: 0 16px; }
+      .feat-list:not(.js) .feat-panel p { padding-top: 10px; padding-bottom: 14px; }
+      .feat-list.js .feat-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-bottom: 0;
+        opacity: 0;
+        padding: 0 16px;
+        transition: grid-template-rows 0.45s ease, opacity 0.35s ease, padding 0.45s ease, margin 0.45s ease;
+      }
+      .feat-list.js .feat-panel > p {
+        margin: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .feat-list.js .feat-panel.open {
+        grid-template-rows: 1fr;
+        margin-bottom: 10px;
+        opacity: 1;
+        padding-top: 10px;
+        padding-bottom: 14px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .feat-list.js .feat-panel { transition: none; }
+      }
+      .feat-stage { position: relative; min-height: 380px; border-radius: 14px; }
+      .feat-stage::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 14px;
+        background: radial-gradient(60% 46% at 50% 60%, rgba(74, 222, 128, 0.05), transparent 70%);
+        pointer-events: none;
+      }
+      #feat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .feat:not(.js) #feat-canvas, .feat-stage.no-webgl #feat-canvas { display: none; }
+      .feat-fallback { display: none; padding: 24px; }
+      .feat:not(.js) .feat-fallback, .feat-stage.no-webgl .feat-fallback { display: block; }
+      .feat-stage.no-webgl::before { display: none; }
+      .feat-fallback .prose-block { margin-bottom: 24px; }
+      .feat-fallback .prose-block:last-child { margin-bottom: 0; }
       @media (max-width: 720px) {
-        .row { grid-template-columns: 1fr; }
+        .feat { grid-template-columns: 1fr; }
+        .feat-stage { min-height: 320px; aspect-ratio: 16 / 10; }
+      }
+
+      .cmds td:first-child { white-space: nowrap; }
+      .cmds td:last-child { width: 100%; }
+
+      /* ---------- cta / footer ---------- */
+      .cta { text-align: left; }
+      footer { border-top: 1px solid var(--border); }
+      .foot-row {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 26px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+        font-size: 0.85rem;
+        color: var(--faint);
+      }
+      .foot-links { display: flex; align-items: center; gap: 10px; }
+      .foot-links a { color: var(--dim); }
+      .foot-links a:hover { color: var(--text); }
+
+      /* ---------- typewriter caret ---------- */
+      .caret {
+        display: inline-block;
+        width: 0.6ch;
+        height: 1.05em;
+        margin-left: 2px;
+        vertical-align: text-bottom;
+        background: var(--accent);
+        opacity: 0;
+      }
+      .caret.on { opacity: 1; animation: caret-blink 1.1s steps(1) infinite; }
+      @keyframes caret-blink { 50% { opacity: 0; } }
+
+      /* ---------- logo grid (shadcn marquee pattern, static grid variant) ---------- */
+      .logos { padding: 1.5rem 0 2.5rem; }
+      .logos-label {
+        margin: 0 auto 1.6rem;
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+      .logos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        gap: 1.2rem;
+      }
+      .logo-item {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto;
+        color: var(--text); /* currentColor marks (Kilo) inherit */
+        opacity: 0.6;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+      .logo-item:hover { opacity: 1; transform: translateY(-2px); }
+      .logo-item svg { width: 100%; height: 100%; filter: grayscale(1); }
+      /* low-luminance marks (Goose near-black, Qwen dark blue): pure white instead —
+         grayscale(1) alone would render them invisible on the dark background */
+      .logo-item.flat svg { filter: brightness(0) invert(1); }
+      /* tooltip — same attr(data-tip) box as the copy buttons */
+      .logo-item::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 3px 8px;
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        color: var(--text);
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.12s ease;
+      }
+      .logo-item:hover::after { opacity: 1; }
+
+      /* ---------- reduced motion: tiered, not a kill switch ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        /* caret: essential terminal affordance — stays solid, just stops blinking */
+        .caret.on { opacity: 1; }
       }
     </style>
+
+    <script>
+      // Motion layer: GSAP/ScrollTrigger reveals + typewriter + counters.
+      // Tiered reduced-motion gating per the accessible-animation rules:
+      //   Tier 1 (reduce) — no reveals/counters animation, typewriter renders static
+      //   Tier 2 — small contained motion (typewriter, counters) kept
+      //   Tier 3 — orientation cues kept in all tiers
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import * as THREE from 'three';
+
+      (function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!reduced) {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        // ---------- typewriter (Tier 2 — small, contained) ----------
+        var cmdEl = document.querySelector('.type-cmd');
+        if (cmdEl) {
+          var text = cmdEl.getAttribute('data-text') || '';
+          var caret = document.querySelector('.caret');
+          if (reduced) {
+            // static full text already rendered server-side; caret stays solid
+          } else {
+            cmdEl.textContent = '';
+            var i = 0;
+            if (caret) caret.classList.add('on');
+            var step = function () {
+              if (i <= text.length) {
+                cmdEl.textContent = text.slice(0, i);
+                i += 1;
+                setTimeout(step, 22 + Math.random() * 28);
+              } else if (caret) {
+                setTimeout(function () { caret.classList.remove('on'); }, 2400);
+              }
+            };
+            step();
+          }
+        }
+
+        // ---------- copy buttons (no motion — kept in all reduced-motion tiers) ----------
+        document.querySelectorAll('.terminal').forEach(function (t) {
+          var btn = t.querySelector('.copy');
+          if (!btn) return;
+          btn.addEventListener('click', function () {
+            var text = t.getAttribute('data-copy') || '';
+            var done = function () {
+              btn.classList.add('copied', 'tip-show');
+              btn.setAttribute('data-tip', 'Copied');
+              btn.setAttribute('aria-label', 'Copied');
+              setTimeout(function () {
+                btn.classList.remove('copied', 'tip-show');
+                btn.setAttribute('data-tip', 'Copy');
+                btn.setAttribute('aria-label', 'Copy to clipboard');
+              }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done).catch(function () {});
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); done(); } catch (e) {}
+              document.body.removeChild(ta);
+            }
+          });
+        });
+
+        // ---------- counters (Tier 2 — small, essential-adjacent) ----------
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+          var target = parseFloat(el.getAttribute('data-count'));
+          var fmt = el.getAttribute('data-format') || 'int';
+          function render(v) {
+            if (fmt === 'usd') el.textContent = '$' + v.toFixed(2);
+            else if (fmt === 'pct0') el.textContent = '\u2212' + Math.round(v) + '%';
+            else if (fmt === 'pct1') el.textContent = '\u2212' + v.toFixed(1) + '%';
+            else el.textContent = Math.round(v).toLocaleString('en-US');
+          }
+          if (reduced) { render(target); return; }
+          var obj = { v: 0 };
+          gsap.to(obj, {
+            v: target,
+            duration: 1.6,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+            onUpdate: function () { render(obj.v); },
+          });
+        });
+
+        // ---------- benchmark funnel bars (widths; static under reduce) ----------
+        document.querySelectorAll('.bench-bar[data-w]').forEach(function (el) {
+          if (reduced) return; // markup already carries the final width
+          var w = parseFloat(el.getAttribute('data-w'));
+          el.style.width = '0%';
+          gsap.to(el, {
+            width: w + '%',
+            duration: 1.2,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+          });
+        });
+
+        // ---------- staggered section reveals (Tier 1 — gated off under reduce) ----------
+        if (!reduced) {
+          gsap.utils.toArray('section > *').forEach(function (el) {
+            gsap.from(el, {
+              opacity: 0,
+              y: 14,
+              duration: 0.7,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            });
+          });
+        }
+        // ---------- #why features scene (vanilla three.js — port of the decoded
+        // Baseten landscape: raymarched grid floor + a conveyor of boxes that
+        // transform at an inspection gate).
+        // Dark-theme inversion: transparent floor over --bg, bright silver lines
+        // fading radially into darkness; boxes carry the accent, not the floor. ----------
+        (function () {
+          var feat = document.getElementById('why');
+          var canvas = document.getElementById('feat-canvas');
+          if (!feat || !canvas) return;
+          var grid = feat.querySelector('.feat');
+          var list = feat.querySelector('.feat-list');
+          var stage = canvas.parentElement;
+          var items = [].slice.call(feat.querySelectorAll('.feat-item'));
+          var panels = [].slice.call(feat.querySelectorAll('.feat-panel'));
+
+          // progressive enhancement flags: canvas on, panels collapse to accordion
+          if (grid) grid.classList.add('js');
+          if (list) list.classList.add('js');
+
+          // WebGL probe on a throwaway canvas — keep #feat-canvas fresh for three
+          var probe = document.createElement('canvas');
+          var gl = null;
+          try {
+            gl = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
+          } catch (e) {}
+          if (!gl) { stage.classList.add('no-webgl'); return; }
+
+          var renderer;
+          try {
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+          } catch (e) {
+            stage.classList.add('no-webgl');
+            return;
+          }
+          renderer.setClearColor(0x000000, 0);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+          var scene = new THREE.Scene();
+          var camera = new THREE.OrthographicCamera(-2.6, 2.6, 2.0, -2.0, 0.1, 60);
+          camera.position.set(8.2, 8.4, 8.8);
+          camera.lookAt(0, 0.3, 0.1); // tight on the scanning gate — the other lanes read as peripheral filler
+
+          // ---- grid floor: fullscreen triangle, vertex shader unprojects the view
+          // ray and the fragment shader raymarches to the y=0 plane (Baseten's
+          // floorRayHit, GRID_SPACING 0.5 kept). renderOrder -1000, no depth test. ----
+          var floorU = {
+            uInvProjView: { value: new THREE.Matrix4() },
+            uGridOffsetX: { value: 0 },
+            uTime: { value: 0 },
+            uLineColor: { value: new THREE.Color('#55555f') },
+          };
+          var floorMat = new THREE.ShaderMaterial({
+            uniforms: floorU,
+            vertexShader: [
+              'uniform mat4 uInvProjView;',
+              'varying vec3 vRayOrigin;',
+              'varying vec3 vRayDir;',
+              'void main() {',
+              '  gl_Position = vec4(position.xy, 1.0, 1.0);',
+              '  vec4 nearP = uInvProjView * vec4(position.xy, -1.0, 1.0);',
+              '  vec4 farP  = uInvProjView * vec4(position.xy,  1.0, 1.0);',
+              '  vRayOrigin = nearP.xyz / nearP.w;',
+              '  vRayDir = normalize(farP.xyz / farP.w - vRayOrigin);',
+              '}',
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'uniform float uGridOffsetX;',
+              'uniform vec3 uLineColor;',
+              'varying vec3 vRayOrigin;',
+              'varying vec3 vRayDir;',
+              // Baseten's helper, verbatim: hit point of the view ray with y=0
+              'vec2 floorRayHit(vec3 ro, vec3 rd) {',
+              '  float t = -ro.y / rd.y;',
+              '  vec3 p = ro + rd * t;',
+              '  return p.xz;',
+              '}',
+              'void main() {',
+              '  if (vRayDir.y > -0.0001) discard;',
+              '  vec2 hit = floorRayHit(vRayOrigin, vRayDir);',
+              '  vec2 gp = hit - vec2(uGridOffsetX, 0.0);',
+              '  vec2 g = abs(fract(gp * 2.0) - 0.5) / fwidth(gp * 2.0);',
+              '  float line = 1.0 - min(min(g.x, g.y), 1.0);',
+              // radial fade: the plane dissolves into darkness instead of ending at an edge
+              '  float fade = 1.0 - smoothstep(2.8, 6.8, length(hit));',
+              '  float shimmer = 0.85 + 0.15 * sin(uTime * 0.6 + gp.x * 1.7 + gp.y * 1.1);',
+              '  float a = line * fade;',
+              '  if (a < 0.004) discard;',
+              '  gl_FragColor = vec4(uLineColor * shimmer, a);',
+              '}',
+            ].join('\n'),
+            depthTest: false,
+            depthWrite: false,
+          });
+          var fsGeo = new THREE.BufferGeometry();
+          fsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+          var floor = new THREE.Mesh(fsGeo, floorMat);
+          floor.frustumCulled = false;
+          floor.renderOrder = -1000;
+          scene.add(floor);
+
+          // ---- the scene IS a conveyor — a compact factory-floor
+          // serpentine zoomed tight on the scanning gate: three lanes
+          // (z = ±1.8, 0) fold at two 180° bends framing the gate lane
+          // left and right, and the open ends run off-screen, so the
+          // line reads as continuing beyond the frame with no stray
+          // connector crossing the corners. The belt surface, rails and
+          // cleats are all built from pose() itself, so the line never
+          // breaks at a turn. A busy floor: 24 boxes, a control cabinet,
+          // pallet stacks past the outer lanes.
+          // Transparency turns a passing box wireframe (internals visible),
+          // Security scan-scrapes the sealed box, Cost compresses it to 31.7%. ----
+          var R_DRUM = 0.9; // 180° bend radius = half the lane spacing
+          var BELT_TOP = 0.38;
+          var LANE = 1.8; // lane spacing; lanes at z = ±1.8, 0
+          var XB = 4.6; // bend centers at |x| = XB (the visible turns)
+          var XE = 9.9; // open ends at |x| = XE — far past the frame sides at
+          // every aspect (visible half-width stays under ~4), so both ends
+          // simply run off-screen and the wrap teleport is invisible
+          var TURN = Math.PI * R_DRUM; // belt length around one bend
+          var SEG_RUN = XB * 2; // full run between the two bends (the gate lane)
+          var SEG_END = XE + XB; // entry run (+XE → -XB) / exit run (+XB → -XE)
+          var S1 = SEG_END; // top lane ends → bend 1
+          var S2 = S1 + TURN; // bend 1 ends (left drum) → gate lane
+          var S3 = S2 + SEG_RUN; // gate lane ends → bend 2
+          var S4 = S3 + TURN; // bend 2 ends (right drum) → exit lane
+          var TOTAL = S4 + SEG_END;
+          var GATE_S = S2 + XB; // s at the gate center (gate lane, x = 0)
+          var beltSpeed = 0.5; // units per second
+
+          // pose(s): distance along the open path → belt position + heading +
+          // tangent. Boxes yaw to face their travel direction; the same
+          // function drives the belt surface, rails, cleats and drums, so the
+          // geometry can never drift from the path the boxes ride.
+          function pose(s) {
+            s = ((s % TOTAL) + TOTAL) % TOTAL;
+            var x, z, phi;
+            if (s < S1) { x = XE - s; z = LANE; phi = Math.PI; }
+            else if (s < S2) { // bend 1: left drum, center (-XB, 0.5·LANE)
+              var a = (s - S1) / R_DRUM;
+              x = -XB - R_DRUM * Math.sin(a); z = LANE * 0.5 + R_DRUM * Math.cos(a); phi = Math.PI - a;
+            } else if (s < S3) { x = -XB + (s - S2); z = 0; phi = 0; }
+            else if (s < S4) { // bend 2: right drum, center (XB, -0.5·LANE)
+              var a = (s - S3) / R_DRUM;
+              x = XB + R_DRUM * Math.sin(a); z = -LANE * 0.5 + R_DRUM * Math.cos(a); phi = a;
+            } else { x = XB - (s - S4); z = -LANE; phi = Math.PI; }
+            return { x: x, z: z, phi: phi, tx: Math.cos(phi), tz: -Math.sin(phi) };
+          }
+          var frameMat = new THREE.MeshBasicMaterial({ color: 0x3a3d44 });
+          var darkMat = new THREE.MeshBasicMaterial({ color: 0x2a2d33 });
+          var beltGroup = new THREE.Group();
+          scene.add(beltGroup);
+
+          // the belt is ONE continuous surface built from pose() itself — a
+          // ribbon that never breaks at a bend, with edge rails riding the
+          // same curve, so the geometry is exactly the line the boxes travel
+          var HALF_W = 0.27; // belt half-width
+          var beltSurfMat = new THREE.MeshBasicMaterial({ color: 0x2a2d33, side: THREE.DoubleSide });
+          var ribbonSteps = Math.ceil(TOTAL / 0.06);
+          // sample [0, TOTAL) EXCLUSIVE — pose(TOTAL) wraps to s=0, so an
+          // inclusive final sample would weld the exit end to the entry
+          // start and draw a connector slab across the whole frame
+          var ribbonPos = new Float32Array(ribbonSteps * 2 * 3);
+          for (var rb = 0; rb < ribbonSteps; rb++) {
+            var rp = pose((rb * TOTAL) / ribbonSteps);
+            var rnx = -rp.tz, rnz = rp.tx; // perpendicular to travel
+            ribbonPos.set([rp.x + rnx * HALF_W, BELT_TOP - 0.012, rp.z + rnz * HALF_W], rb * 6);
+            ribbonPos.set([rp.x - rnx * HALF_W, BELT_TOP - 0.012, rp.z - rnz * HALF_W], rb * 6 + 3);
+          }
+          var ribbonIdx = [];
+          for (var rq = 0; rq < ribbonSteps - 1; rq++) {
+            var ra = rq * 2;
+            ribbonIdx.push(ra, ra + 1, ra + 2, ra + 1, ra + 3, ra + 2);
+          }
+          var ribbonGeo = new THREE.BufferGeometry();
+          ribbonGeo.setAttribute('position', new THREE.BufferAttribute(ribbonPos, 3));
+          ribbonGeo.setIndex(ribbonIdx);
+          beltGroup.add(new THREE.Mesh(ribbonGeo, beltSurfMat));
+
+          // continuous edge rails along the whole path, sweeping every bend
+          // (sampled [0, TOTAL) exclusive — an inclusive final sample would
+          // wrap pose() back to s=0 and pull the tube across the frame from
+          // the exit end to the entry start)
+          [HALF_W - 0.015, -(HALF_W - 0.015)].forEach(function (off) {
+            var railPts = [];
+            var railSteps = Math.ceil(TOTAL / 0.15);
+            for (var rr = 0; rr < railSteps; rr++) {
+              var q = pose((rr * TOTAL) / railSteps);
+              railPts.push(new THREE.Vector3(q.x - q.tz * off, BELT_TOP, q.z + q.tx * off));
+            }
+            beltGroup.add(new THREE.Mesh(
+              new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts, false, 'catmullrom', 0.0), Math.ceil(TOTAL / 0.05), 0.014, 6, false),
+              frameMat
+            ));
+          });
+
+          // moving tread cleats ride the whole path — they visibly sweep the
+          // bends, so the belt itself reads as running
+          var cleatGeo = new THREE.BoxGeometry(0.016, 0.008, HALF_W * 2 - 0.06);
+          var cleatMat = new THREE.MeshBasicMaterial({ color: 0x33363d });
+          var CLEAT_N = 100;
+          var cleats = [];
+          for (var c = 0; c < CLEAT_N; c++) {
+            var cleat = new THREE.Mesh(cleatGeo, cleatMat);
+            cleat.s = (c * TOTAL) / CLEAT_N;
+            var cp = pose(cleat.s);
+            cleat.position.set(cp.x, BELT_TOP + 0.004, cp.z);
+            cleat.rotation.y = cp.phi;
+            cleats.push(cleat);
+            beltGroup.add(cleat);
+          }
+
+          // underframe trestle follows the path too: leg pairs with cross ties
+          // and foot pads every ~0.85 units — standing on the grid plane even
+          // through the bends, so the whole line is supported like real
+          // factory conveying
+          for (var ls = 0.45; ls < TOTAL - 0.45; ls += 0.85) {
+            var lp = pose(ls);
+            var lnx = -lp.tz, lnz = lp.tx;
+            [-0.2, 0.2].forEach(function (lo) {
+              var leg = new THREE.Mesh(new THREE.BoxGeometry(0.045, BELT_TOP - 0.05, 0.045), frameMat);
+              leg.position.set(lp.x + lnx * lo, (BELT_TOP - 0.05) / 2 + 0.01, lp.z + lnz * lo);
+              leg.rotation.y = lp.phi;
+              beltGroup.add(leg);
+              var foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, 0.09), frameMat);
+              foot.position.set(lp.x + lnx * lo, 0.01, lp.z + lnz * lo);
+              foot.rotation.y = lp.phi;
+              beltGroup.add(foot);
+            });
+            var tie = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.45), frameMat);
+            tie.position.set(lp.x, 0.14, lp.z);
+            tie.rotation.y = lp.phi;
+            beltGroup.add(tie);
+          }
+          // (the lanes themselves need no separate geometry — the ribbon, rails
+          // and trestle above are built from pose() and already cover them)
+          // slim bend rollers: at the apex of each 180° turn the ribbon
+          // passes over a small drumlet just under the belt — the
+          // pose-derived ribbon carries the curve itself, no big pulley
+          var rollers = [];
+          [
+            [-XB - R_DRUM, 0.5 * LANE], // bend 1 apex (left drum)
+            [XB + R_DRUM, -0.5 * LANE], // bend 2 apex (right drum)
+          ].forEach(function (ap) {
+            var rollerGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.62, 14);
+            rollerGeo.rotateZ(Math.PI / 2); // axis along x — the belt surface moves along z at every apex
+            var roller = new THREE.Mesh(rollerGeo, frameMat);
+            roller.position.set(ap[0], BELT_TOP - 0.12, ap[1]);
+            roller.userData.spin = -1;
+            rollers.push(roller);
+            beltGroup.add(roller);
+          });
+          var accentMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+          // control cabinet past the top lane: door panel with vent slats and
+          // a running lamp — the machine room of the floor
+          var cab = new THREE.Group();
+          var cabBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.78, 0.3), darkMat);
+          cabBody.position.y = 0.39;
+          cab.add(cabBody);
+          var cabDoor = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.66, 0.24), frameMat);
+          cabDoor.position.set(0.285, 0.42, 0);
+          cab.add(cabDoor);
+          for (var ve = 0; ve < 3; ve++) {
+            var vent = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.025, 0.16), darkMat);
+            vent.position.set(0.293, 0.58 - ve * 0.07, 0);
+            cab.add(vent);
+          }
+          var cabLamp = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.035, 0.035), new THREE.MeshBasicMaterial({ color: 0x9df5c0 }));
+          cabLamp.position.set(0.293, 0.24, 0.08);
+          cab.add(cabLamp);
+          var cabStripe = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.06, 0.26), accentMat);
+          cabStripe.position.set(0.286, 0.06, 0);
+          cab.add(cabStripe);
+          cab.position.set(1.75, 0, 3.1);
+          beltGroup.add(cab);
+          // pallet stacks past the bottom lane: bases with crates, slightly
+          // askew so the floor reads lived-in
+          [
+            [-1.55, -3.15, 0.12],
+            [-2.35, -3.05, -0.2],
+            [2.3, -3.2, 0.3],
+          ].forEach(function (ps) {
+            var pg = new THREE.Group();
+            var base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.5), frameMat);
+            base.position.y = 0.025;
+            pg.add(base);
+            var crate = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.26, 0.4), darkMat);
+            crate.position.y = 0.05 + 0.13;
+            crate.rotation.y = ps[2];
+            pg.add(crate);
+            var lid = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.05, 0.44), frameMat);
+            lid.position.y = 0.05 + 0.26 + 0.025;
+            lid.rotation.y = ps[2] * 0.7;
+            pg.add(lid);
+            pg.position.set(ps[0], 0, ps[1]);
+            beltGroup.add(pg);
+          });
+          // floor tape removed — the accent walkway dashes read as clutter at
+          // the tight gate zoom (user request 2026-12-18)
+          // inspection gate at x=0: feet, striped posts, top bar with cap
+          // blocks, a scanner head hanging under the bar, and a status lamp
+          var GATE_TOP = 1.32;
+          [-0.34, 0.34].forEach(function (gz) {
+            var postH = GATE_TOP - BELT_TOP;
+            var post = new THREE.Mesh(new THREE.BoxGeometry(0.06, postH, 0.06), frameMat);
+            post.position.set(0, BELT_TOP + postH / 2, gz);
+            beltGroup.add(post);
+            var foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.14), frameMat);
+            foot.position.set(0, BELT_TOP + 0.01, gz);
+            beltGroup.add(foot);
+            // accent stripe on the +X face (camera side)
+            var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.012, postH - 0.16, 0.02), accentMat);
+            stripe.position.set(0.031, BELT_TOP + postH / 2, gz);
+            beltGroup.add(stripe);
+          });
+          var topBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.82), frameMat);
+          topBar.position.set(0, GATE_TOP, 0);
+          beltGroup.add(topBar);
+          [-0.34, 0.34].forEach(function (bz) {
+            var cap = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.1), frameMat);
+            cap.position.set(0, GATE_TOP - 0.02, bz);
+            beltGroup.add(cap);
+          });
+          // scanner head under the bar, with an emissive slit facing the belt
+          var head = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.56), darkMat);
+          head.position.set(0, GATE_TOP - 0.1, 0);
+          beltGroup.add(head);
+          var slitMat = new THREE.MeshBasicMaterial({ color: 0x9df5c0, transparent: true, opacity: 0.15 });
+          var slit = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.5), slitMat);
+          slit.position.set(0, GATE_TOP - 0.14, 0);
+          beltGroup.add(slit);
+          // status lamp on the bar: brightens while a box is inside the gate
+          var lampMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.25 });
+          var lamp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.05), lampMat);
+          lamp.position.set(0, GATE_TOP + 0.045, 0);
+          beltGroup.add(lamp);
+          // security scan bar: sweeps vertically inside the gate over a sealed box
+          var scanMat = new THREE.MeshBasicMaterial({ color: 0x9df5c0, transparent: true, opacity: 0 });
+          var scanBar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.015, 0.72), scanMat);
+          scanBar.position.set(0, 0.55, 0);
+          beltGroup.add(scanBar);
+
+          // belt units: green crate body + lid/caps/strap/label dressing +
+          // wireframe shell + internals, per-unit so the inspection window
+          // can crossfade each box on its own
+          var UNIT = 0.42;
+          var unitGeo = new THREE.BoxGeometry(UNIT, UNIT, UNIT);
+          unitGeo.translate(0, UNIT / 2, 0); // origin at the bottom: compression shrinks toward the belt
+          var unitEdgeGeo = new THREE.EdgesGeometry(unitGeo);
+          var TINT_IDLE = new THREE.Color('#ffffff');
+          var TINT_LIT = new THREE.Color('#d9ffe9');
+          // the crate is ONE merged geometry, built once and shared by all
+          // units: a wooden crate in the site's green — proud corner posts
+          // and rails, inset planks with shadow gaps between them, top
+          // boards, nail heads on the posts — vertex colors baked, flat
+          // shading like every other prop; the per-unit material drives the
+          // Transparency dissolve and the in-gate tint
+          function mergeBoxes(parts) {
+            var pos = [], col = [], idx = [], vo = 0;
+            parts.forEach(function (p) {
+              var bg = new THREE.BoxGeometry(p.w, p.h, p.d);
+              bg.translate(p.x, p.y, p.z);
+              var pa = bg.attributes.position;
+              var c = new THREE.Color(p.c);
+              for (var i = 0; i < pa.count; i++) {
+                pos.push(pa.getX(i), pa.getY(i), pa.getZ(i));
+                col.push(c.r, c.g, c.b);
+              }
+              var ia = bg.index;
+              for (var j = 0; j < ia.count; j++) idx.push(ia.getX(j) + vo);
+              vo += pa.count;
+              bg.dispose();
+            });
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            geo.setIndex(idx);
+            return geo;
+          }
+          var WOOD_D = 0x39604a, WOOD_M = 0x426e50, WOOD_L = 0x4a7a58, SHADOW = 0x14221a, NAIL = 0xcdd6cb;
+          var crateParts = [{ w: 0.3, h: 0.36, d: 0.3, x: 0, y: 0.18, z: 0, c: SHADOW }]; // dark core — reads as interior through the plank gaps
+          [-0.18, 0.18].forEach(function (px) {
+            [-0.18, 0.18].forEach(function (pz) {
+              crateParts.push({ w: 0.06, h: 0.4, d: 0.06, x: px, y: 0.2, z: pz, c: WOOD_D }); // corner posts
+            });
+          });
+          [0.075, 0.365].forEach(function (ry) {
+            [-0.183, 0.183].forEach(function (rz) {
+              crateParts.push({ w: 0.31, h: 0.055, d: 0.05, x: 0, y: ry, z: rz, c: WOOD_D }); // front/back rails
+            });
+            [-0.183, 0.183].forEach(function (rx) {
+              crateParts.push({ w: 0.05, h: 0.055, d: 0.31, x: rx, y: ry, z: 0, c: WOOD_D }); // side rails
+            });
+          });
+          [0.156, 0.284].forEach(function (py, pi) {
+            [-0.188, 0.188].forEach(function (fz) {
+              crateParts.push({ w: 0.32, h: 0.107, d: 0.04, x: 0, y: py, z: fz, c: pi ? WOOD_L : WOOD_M }); // front/back planks
+            });
+            [-0.188, 0.188].forEach(function (fx) {
+              crateParts.push({ w: 0.04, h: 0.107, d: 0.32, x: fx, y: py, z: 0, c: pi ? WOOD_M : WOOD_L }); // side planks
+            });
+          });
+          [-0.1575, -0.0525, 0.0525, 0.1575].forEach(function (bx) {
+            crateParts.push({ w: 0.1, h: 0.022, d: 0.42, x: bx, y: 0.409, z: 0, c: WOOD_D }); // top boards
+          });
+          [0.09, 0.21, 0.33].forEach(function (ny) {
+            [-0.18, 0.18].forEach(function (px) {
+              [-0.18, 0.18].forEach(function (pz) {
+                crateParts.push({ w: 0.008, h: 0.016, d: 0.016, x: px > 0 ? 0.211 : -0.211, y: ny, z: pz, c: NAIL }); // nail heads on the outward post faces
+                crateParts.push({ w: 0.016, h: 0.016, d: 0.008, x: px, y: ny, z: pz > 0 ? 0.211 : -0.211, c: NAIL });
+              });
+            });
+          });
+          var crateGeo = mergeBoxes(crateParts);
+          var units = [];
+          function smoothstep(e0, e1, x) {
+            var k = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+            return k * k * (3 - 2 * k);
+          }
+          function makeUnit(s) {
+            var g = new THREE.Group();
+            var p0 = pose(s);
+            g.position.set(p0.x, BELT_TOP + 0.01, p0.z);
+            g.rotation.y = p0.phi;
+            // the crate: one shared merged geometry, per-unit material so the
+            // inspection window can dissolve / tint each crate on its own
+            var crateMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true });
+            g.add(new THREE.Mesh(crateGeo, crateMat));
+            var edges = new THREE.LineSegments(
+              unitEdgeGeo,
+              new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0 })
+            );
+            var faces = new THREE.Mesh(
+              unitGeo,
+              new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0, depthWrite: false })
+            );
+            faces.scale.setScalar(1.004); // sit just above the solid body — no z-fighting
+            g.add(edges, faces);
+            var internals = [];
+            [
+              [0.11, 0x4ade80, -0.06, 0.09, 0.03],
+              [0.07, 0x3a3d44, 0.07, 0.15, -0.05],
+              [0.06, 0x3a3d44, 0.02, 0.06, -0.1],
+            ].forEach(function (cfg) {
+              var im = new THREE.MeshBasicMaterial({ color: cfg[1], transparent: true, opacity: 0 });
+              var item = new THREE.Mesh(new THREE.BoxGeometry(cfg[0], cfg[0], cfg[0]), im);
+              item.position.set(cfg[2], cfg[3], cfg[4]);
+              internals.push(im);
+              g.add(item);
+            });
+            beltGroup.add(g);
+            units.push({ g: g, s: s, crateMat: crateMat, edges: edges, faces: faces, internals: internals, scanned: 0 });
+          }
+          // one box starts right at the gate, the rest spread along the path
+          for (var i = 0; i < 24; i++) makeUnit(GATE_S + (i * TOTAL) / 24);
+
+          // per-frame: how the gate treats a box depends on the selected mode
+          function updateUnit(u) {
+            var sm = ((u.s % TOTAL) + TOTAL) % TOTAL;
+            var p = pose(sm);
+            // ride the belt: boxes yaw to face their travel direction in the turns
+            u.g.position.set(p.x, BELT_TOP + 0.01, p.z);
+            u.g.rotation.y = p.phi;
+            // inspection window: full effect within |x|<0.35, gone by |x|>0.85 —
+            // gate lane only (S2..S3), so boxes on the other two lanes
+            // passing x=0 never trigger the gate
+            var onGate = sm >= S2 && sm < S3;
+            var w = onGate ? 1 - smoothstep(0.35, 0.85, Math.abs(p.x)) : 0;
+            var wire = current === 0 ? w : 0;
+            u.edges.material.opacity = 0.95 * wire;
+            u.faces.material.opacity = 0.05 * wire;
+            u.internals.forEach(function (im) { im.opacity = wire; });
+            // the crate dissolves as one piece for the wireframe reveal
+            u.crateMat.opacity = 1 - wire;
+            // let depth through once the reveal starts, so internals are visible
+            u.crateMat.depthWrite = wire < 0.05;
+            // Security scan / Cost compression tint the wood as the box passes
+            u.crateMat.color.copy(TINT_IDLE).lerp(TINT_LIT, current === 0 ? 0 : w);
+            // Cost: 31.7% of the volume → side ×0.682, reached at gate center;
+            // it stays optimized past the gate and relaxes only in the
+            // off-screen tail of the exit lane, before the wrap
+            var c = 0;
+            if (current === 2) {
+              if (sm < GATE_S) c = smoothstep(GATE_S - 0.75, GATE_S, sm);
+              else c = 1 - smoothstep(TOTAL - 0.9, TOTAL - 0.15, sm);
+            }
+            u.g.scale.setScalar(1 - 0.318 * c);
+            u.scanned = current === 1 ? w : 0;
+            u.w = w;
+          }
+
+          // ---- selection state: `current` is the gate mode — the per-frame
+          // unit update turns each passing box into the selected feature ----
+          var current = -1;
+          var activeTl = null;
+
+          function markList(i) {
+            items.forEach(function (it, k) {
+              it.setAttribute('aria-selected', k === i ? 'true' : 'false');
+              it.setAttribute('tabindex', k === i ? '0' : '-1');
+            });
+            panels.forEach(function (p, k) { p.classList.toggle('open', k === i); });
+          }
+
+          function select(i, instant) {
+            if (i === current) return;
+            var dir = i > current ? 1 : -1;
+            current = i;
+            markList(i);
+            if (instant || reduced) return; // instant mode swap: the belt keeps running
+            if (activeTl) activeTl.kill();
+            activeTl = gsap.timeline();
+            // floor micro-slide — a beat of travel as the gate reconfigures
+            activeTl.to(floorU.uGridOffsetX, { value: floorU.uGridOffsetX.value + dir * 0.3, duration: 0.7, ease: 'power2.inOut' }, 0);
+            // Baseten's selection zoom pulse
+            activeTl.fromTo(camera, { zoom: 0.93 }, { zoom: 1, duration: 0.6, ease: 'power2.out', onUpdate: function () { camera.updateProjectionMatrix(); } }, 0);
+          }
+
+          items.forEach(function (it, i) {
+            it.addEventListener('click', function () { select(i); });
+          });
+          // arrow-key tab navigation
+          if (list) {
+            list.addEventListener('keydown', function (ev) {
+              var delta = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0;
+              if (!delta) return;
+              ev.preventDefault();
+              var next = Math.min(items.length - 1, Math.max(0, current + delta));
+              select(next);
+              items[next].focus();
+            });
+          }
+
+          // ---- sizing ----
+          function resize() {
+            var w = stage.clientWidth || 1;
+            var h = stage.clientHeight || 1;
+            renderer.setSize(w, h, false);
+            var aspect = w / h;
+            var halfH = Math.max(2.0, 2.6 / aspect); // zoomed to the gate: the outer lanes just peek in at the frame edges, and the belt runs off-screen on all sides
+            camera.left = -halfH * aspect;
+            camera.right = halfH * aspect;
+            camera.top = halfH;
+            camera.bottom = -halfH;
+            camera.updateProjectionMatrix();
+          }
+          window.addEventListener('resize', resize);
+          resize();
+
+          // ---- render loop: idle sway + grid shimmer, paused off-screen ----
+          var visible = true;
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { rootMargin: '80px' }).observe(stage);
+          }
+          var clock = new THREE.Clock();
+
+          function tick() {
+            requestAnimationFrame(tick);
+            if (!visible) return;
+            var dt = Math.min(clock.getDelta(), 0.05);
+            var t = clock.getElapsedTime();
+            // the belt is the idle life: boxes ride it and transform at the gate
+            units.forEach(function (u) {
+              if (!reduced) u.s = (u.s + beltSpeed * dt) % TOTAL;
+              updateUnit(u);
+            });
+            if (!reduced) {
+              rollers.forEach(function (ro) { ro.rotation.x = (ro.userData.spin * t * beltSpeed) / 0.1; });
+              scanBar.position.y = 0.55 + Math.sin(t * 3.0) * 0.18;
+              cleats.forEach(function (cl) {
+                cl.s = (cl.s + beltSpeed * dt) % TOTAL;
+                var cp = pose(cl.s);
+                cl.position.set(cp.x, BELT_TOP + 0.004, cp.z);
+                cl.rotation.y = cp.phi;
+              });
+            }
+            var scanW = 0;
+            var gateAct = 0;
+            units.forEach(function (u) {
+              scanW = Math.max(scanW, u.scanned);
+              gateAct = Math.max(gateAct, u.w);
+            });
+            scanMat.opacity = scanW * 0.9;
+            // gate feedback: lamp breathes brighter with a box inside, the
+            // scanner slit lights up with the Security sweep
+            lampMat.opacity = 0.25 + 0.75 * gateAct * (reduced ? 1 : 0.85 + 0.15 * Math.sin(t * 4.0));
+            slitMat.opacity = 0.15 + 0.85 * scanW;
+            floorU.uTime.value = reduced ? 0 : t;
+            camera.updateMatrixWorld();
+            floorU.uInvProjView.value.copy(camera.projectionMatrix).multiply(camera.matrixWorldInverse).invert();
+            renderer.render(scene, camera);
+          }
+
+          select(0, true);
+          tick();
+        })();
+      })();
+    </script>
   </body>
 </html>
