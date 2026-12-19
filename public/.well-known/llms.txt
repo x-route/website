@@ -20,6 +20,8 @@ xrouter        # launch your agent (OpenCode) routed through the proxy
 Docs:
 - GitHub repo (README, benchmarks, architecture): https://github.com/x-route/xrouter
 - Website: https://xrouter.modelworks.ai
+- Terms of Service: https://xrouter.modelworks.ai/terms
+- Privacy Policy: https://xrouter.modelworks.ai/privacy
 
 Related:
 - ModelWorks platform agent docs: https://modelworks.ai/llms.txt

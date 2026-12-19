@@ -1,0 +1,272 @@
+---
+const repoUrl = 'https://github.com/x-route/xrouter';
+/* Canonical origin — mirrors `site` in astro.config.mjs. */
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
+const year = new Date().getFullYear();
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta
+      name="description"
+      content="Privacy Policy for the xRouter website and the xRouter CLI. The site sets no cookies or trackers; the CLI runs locally and stores credentials and run history only on your own disk."
+    />
+    <title>Privacy Policy — xRouter</title>
+    <link rel="canonical" href={`${site}/privacy`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="xRouter" />
+    <meta property="og:title" content="Privacy Policy — xRouter" />
+    <meta property="og:url" content={`${site}/privacy`} />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="/">xRouter</a>
+        <div class="nav-links">
+          <a href="/#quickstart">Install</a>
+          <a href="/#why">Why</a>
+          <a href="/#vs-openrouter">vs OpenRouter</a>
+          <a href="/#benchmarks">Benchmarks</a>
+          <a href="/#commands">Commands</a>
+          <a class="github" href={repoUrl}>GitHub ↗</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <article class="legal">
+        <h1>Privacy Policy</h1>
+        <p class="effective">Effective date: December 18, 2026</p>
+
+        <h2>Summary</h2>
+        <p>
+          xRouter is built local-first. The proxy that routes your AI coding
+          agent's requests runs on your machine, binds to localhost, and stores
+          everything it keeps on your own disk. There is no aggregator service
+          in the middle that sees your traffic.
+        </p>
+
+        <h2>The website</h2>
+        <p>
+          xrouter.modelworks.ai is a static site. It sets no cookies, loads no
+          analytics, and includes no third-party trackers. Our hosting
+          infrastructure processes standard server logs — such as request
+          time, requested URL, and user agent — for security and operational
+          purposes, in the same manner as any other site we host.
+        </p>
+
+        <h2>The CLI</h2>
+        <p>The xRouter CLI runs entirely on your machine:</p>
+        <ul>
+          <li>
+            <strong>Credentials.</strong> When you authenticate, the resulting
+            tokens are stored locally on your disk under
+            <code>~/.xrouter/</code>. They are used to call ModelWorks
+            authentication and API endpoints, and are not sent anywhere else.
+          </li>
+          <li>
+            <strong>Run history.</strong> The CLI saves a local record of each
+            circuit run under <code>~/.xrouter/runs/</code>. Records contain
+            metadata only: run and circuit identifiers, circuit and owner
+            names, status, timestamps, duration, cost, and input/output token
+            counts. Request and response bodies — your prompts, your code,
+            model outputs — are never recorded.
+          </li>
+          <li>
+            <strong>Requests.</strong> The proxy forwards requests to the
+            destinations you configure. When a request is served by a circuit
+            on the ModelWorks platform, the content of that request is
+            processed under the
+            <a href="https://docs.modelworks.ai/legal/privacy"
+              >ModelWorks Privacy Statement</a
+            >.
+          </li>
+        </ul>
+
+        <h2>Your ModelWorks account</h2>
+        <p>
+          If you use xRouter with a ModelWorks account, information associated
+          with that account — such as your email address, billing details, and
+          platform usage — is collected and processed by ModelWorks under its
+          <a href="https://docs.modelworks.ai/legal/privacy">Privacy Statement</a>.
+        </p>
+
+        <h2>Your choices</h2>
+        <ul>
+          <li>
+            Everything xRouter stores locally — credentials, run history, and
+            configuration — lives under <code>~/.xrouter/</code>. You can
+            inspect it at any time, and deleting that directory removes it.
+          </li>
+          <li>
+            Because the Site sets no cookies or trackers, there is nothing to
+            opt out of.
+          </li>
+          <li>
+            To exercise access, correction, or deletion rights regarding your
+            ModelWorks account data, contact us as described in the
+            ModelWorks Privacy Statement.
+          </li>
+        </ul>
+
+        <h2>Children</h2>
+        <p>
+          The Site and the CLI are not directed at children under 13, and we do
+          not knowingly collect personal information from children.
+        </p>
+
+        <h2>Changes to this policy</h2>
+        <p>
+          We may update this policy from time to time. Material changes will
+          be reflected in the effective date above. Your continued use of the
+          Site after changes take effect constitutes your acceptance of the
+          updated policy.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          Privacy questions can be directed to
+          <a href="mailto:privacy@modelworks.com">privacy@modelworks.com</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="foot-row">
+        <div class="foot-copy">© {year} xRouter. All rights reserved.</div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href={repoUrl}>GitHub</a>
+          <span aria-hidden="true">|</span>
+          <a href="https://modelworks.ai">ModelWorks</a>
+          <span aria-hidden="true">|</span>
+          <a href="/terms">Terms of Service</a>
+          <span aria-hidden="true">|</span>
+          <a href="/privacy">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <style is:global>
+      :root {
+        --bg: #0a0a0b;
+        --bg-soft: #101012;
+        --border: #1f1f23;
+        --text: #ededed;
+        --dim: #a0a0a6;
+        --faint: #6e6e76;
+        --accent: #4ade80;
+        --accent-dim: rgba(74, 222, 128, 0.14);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial,
+          sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      strong { color: #fff; }
+      code {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 0.1em 0.4em;
+        white-space: nowrap;
+      }
+
+      /* ---------- nav ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(10, 10, 11, 0.85);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      nav {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        font-family: var(--mono);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.02em;
+      }
+      .brand:hover { text-decoration: none; }
+      .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.86rem; }
+      .nav-links a { color: var(--dim); }
+      .nav-links a:hover { color: var(--text); text-decoration: none; }
+      .nav-links .github { color: var(--text); font-weight: 600; }
+      @media (max-width: 720px) {
+        .nav-links a:not(.github) { display: none; }
+      }
+
+      /* ---------- legal prose ---------- */
+      main { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+      .legal { max-width: 720px; padding: 64px 0 96px; }
+      .legal h1 {
+        font-family: var(--mono);
+        font-size: 2rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      .legal .effective {
+        color: var(--faint);
+        font-size: 0.85rem;
+        margin: 0 0 40px;
+      }
+      .legal h2 {
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+        color: var(--text);
+        margin: 2.4em 0 0.6em;
+      }
+      .legal p { color: var(--dim); font-size: 0.95rem; margin: 0 0 1em; }
+      .legal ul { margin: 0 0 1em; padding-left: 1.3em; }
+      .legal li { color: var(--dim); font-size: 0.95rem; margin-bottom: 0.4em; }
+      .legal a { color: var(--text); }
+      .legal a:hover { text-decoration: underline; }
+      .legal li strong { color: var(--text); }
+      .legal li code { white-space: normal; }
+
+      /* ---------- footer ---------- */
+      footer { border-top: 1px solid var(--border); }
+      .foot-row {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+        font-size: 0.75rem;
+      }
+      .foot-copy { color: var(--faint); }
+      .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .foot-links a { color: var(--dim); }
+      .foot-links a:hover { text-decoration: underline; }
+    </style>
+  </body>
+</html>

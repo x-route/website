@@ -1,0 +1,261 @@
+---
+const repoUrl = 'https://github.com/x-route/xrouter';
+/* Canonical origin — mirrors `site` in astro.config.mjs. */
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
+const year = new Date().getFullYear();
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta
+      name="description"
+      content="Terms of Service for the xRouter website and the xRouter CLI."
+    />
+    <title>Terms of Service — xRouter</title>
+    <link rel="canonical" href={`${site}/terms`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="xRouter" />
+    <meta property="og:title" content="Terms of Service — xRouter" />
+    <meta property="og:url" content={`${site}/terms`} />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="/">xRouter</a>
+        <div class="nav-links">
+          <a href="/#quickstart">Install</a>
+          <a href="/#why">Why</a>
+          <a href="/#vs-openrouter">vs OpenRouter</a>
+          <a href="/#benchmarks">Benchmarks</a>
+          <a href="/#commands">Commands</a>
+          <a class="github" href={repoUrl}>GitHub ↗</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <article class="legal">
+        <h1>Terms of Service</h1>
+        <p class="effective">Effective date: December 18, 2026</p>
+
+        <h2>1. About these Terms</h2>
+        <p>
+          These Terms of Service ("Terms") govern your use of the xRouter website
+          at xrouter.modelworks.ai (the "Site"). The Site is operated by
+          ModelWorks, Inc. ("ModelWorks," "we," "us," "our"). By accessing or
+          using the Site, you agree to these Terms. If you do not agree, do not
+          use the Site.
+        </p>
+
+        <h2>2. The xRouter CLI and open-source license</h2>
+        <p>
+          xRouter includes an open-source command-line interface and local
+          proxy (the "CLI"), available at
+          <a href={repoUrl}>github.com/x-route/xrouter</a> under the MIT
+          License. Your use of the CLI source code is governed by that license,
+          not these Terms. These Terms govern the Site. When you use the CLI to
+          run circuits on the ModelWorks platform, that use is governed by the
+          ModelWorks Terms of Service at
+          <a href="https://docs.modelworks.ai/legal/terms"
+            >docs.modelworks.ai/legal/terms</a
+          >.
+        </p>
+
+        <h2>3. Acceptable use</h2>
+        <p>You agree not to:</p>
+        <ul>
+          <li>
+            use the Site or the CLI to violate any applicable law or the
+            rights of any third party, including copyright, trademark, export
+            control, and sanctions laws;
+          </li>
+          <li>
+            interfere with, probe, scan, or disrupt the Site or the ModelWorks
+            platform, or assist anyone in doing so; or
+          </li>
+          <li>misrepresent your identity or affiliation.</li>
+        </ul>
+
+        <h2>4. Your content</h2>
+        <p>
+          You retain ownership of the prompts, code, and other content you send
+          through the CLI. The proxy runs on your machine and forwards requests
+          to the destinations you configure — no aggregator sits in the middle.
+          When a request is served by a circuit on the ModelWorks platform,
+          ModelWorks processes that content under the ModelWorks Terms of
+          Service and Privacy Statement.
+        </p>
+
+        <h2>5. Disclaimer of warranties</h2>
+        <p>
+          The Site and the CLI are provided "as is" and "as available," without
+          warranties of any kind, whether express or implied, including
+          warranties of merchantability, fitness for a particular purpose, and
+          non-infringement. We do not warrant that the Site or the CLI will be
+          uninterrupted, secure, or error-free.
+        </p>
+
+        <h2>6. Limitation of liability</h2>
+        <p>
+          To the maximum extent permitted by law, ModelWorks shall not be
+          liable for any indirect, incidental, special, consequential, or
+          punitive damages, or for any loss of data, profits, or revenue,
+          arising out of or relating to your use of the Site or the CLI, even
+          if we have been advised of the possibility of such damages. Our
+          aggregate liability for all claims shall not exceed one hundred U.S.
+          dollars ($100).
+        </p>
+
+        <h2>7. Changes to these Terms</h2>
+        <p>
+          We may update these Terms from time to time. Material changes will
+          be reflected in the effective date above. Your continued use of the
+          Site after changes take effect constitutes your acceptance of the
+          updated Terms.
+        </p>
+
+        <h2>8. Governing law</h2>
+        <p>
+          These Terms are governed by the federal laws of the United States of
+          America and the laws of the State of California, without regard to
+          conflict-of-law provisions. You and ModelWorks agree to submit to
+          the exclusive jurisdiction and venue of the courts located in the
+          City and County of San Francisco, California.
+        </p>
+
+        <h2>9. Contact</h2>
+        <p>
+          Questions about these Terms can be directed to
+          <a href="mailto:privacy@modelworks.com">privacy@modelworks.com</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="foot-row">
+        <div class="foot-copy">© {year} xRouter. All rights reserved.</div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href={repoUrl}>GitHub</a>
+          <span aria-hidden="true">|</span>
+          <a href="https://modelworks.ai">ModelWorks</a>
+          <span aria-hidden="true">|</span>
+          <a href="/terms">Terms of Service</a>
+          <span aria-hidden="true">|</span>
+          <a href="/privacy">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <style is:global>
+      :root {
+        --bg: #0a0a0b;
+        --bg-soft: #101012;
+        --border: #1f1f23;
+        --text: #ededed;
+        --dim: #a0a0a6;
+        --faint: #6e6e76;
+        --accent: #4ade80;
+        --accent-dim: rgba(74, 222, 128, 0.14);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial,
+          sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      strong { color: #fff; }
+
+      /* ---------- nav ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(10, 10, 11, 0.85);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      nav {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        font-family: var(--mono);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.02em;
+      }
+      .brand:hover { text-decoration: none; }
+      .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.86rem; }
+      .nav-links a { color: var(--dim); }
+      .nav-links a:hover { color: var(--text); text-decoration: none; }
+      .nav-links .github { color: var(--text); font-weight: 600; }
+      @media (max-width: 720px) {
+        .nav-links a:not(.github) { display: none; }
+      }
+
+      /* ---------- legal prose ---------- */
+      main { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+      .legal { max-width: 720px; padding: 64px 0 96px; }
+      .legal h1 {
+        font-family: var(--mono);
+        font-size: 2rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      .legal .effective {
+        color: var(--faint);
+        font-size: 0.85rem;
+        margin: 0 0 40px;
+      }
+      .legal h2 {
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+        color: var(--text);
+        margin: 2.4em 0 0.6em;
+      }
+      .legal p { color: var(--dim); font-size: 0.95rem; margin: 0 0 1em; }
+      .legal ul { margin: 0 0 1em; padding-left: 1.3em; }
+      .legal li { color: var(--dim); font-size: 0.95rem; margin-bottom: 0.4em; }
+      .legal a { color: var(--text); }
+      .legal a:hover { text-decoration: underline; }
+
+      /* ---------- footer ---------- */
+      footer { border-top: 1px solid var(--border); }
+      .foot-row {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+        font-size: 0.75rem;
+      }
+      .foot-copy { color: var(--faint); }
+      .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .foot-links a { color: var(--dim); }
+      .foot-links a:hover { text-decoration: underline; }
+    </style>
+  </body>
+</html>
