@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://xrouter.modelworks.ai/sitemap.xml
